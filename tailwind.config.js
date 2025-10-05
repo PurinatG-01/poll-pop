@@ -1,6 +1,8 @@
 import rippleui from "rippleui"
 
-export default {
+const config = {
   // ... the rest of your config
   plugins: [rippleui],
 }
+
+export default config

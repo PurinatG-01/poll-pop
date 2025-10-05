@@ -1,50 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-
-// Mock data for polls - in a real app, this would come from an API
-const mockPolls = [
-  {
-    id: "1",
-    title: "What's your favorite programming language?",
-    description: "Help us understand the community's preferences",
-    totalVotes: 1247,
-    createdAt: "2024-01-15",
-    options: [
-      { id: "1", text: "JavaScript", votes: 456, percentage: 36.6 },
-      { id: "2", text: "Python", votes: 389, percentage: 31.2 },
-      { id: "3", text: "TypeScript", votes: 234, percentage: 18.8 },
-      { id: "4", text: "Go", votes: 98, percentage: 7.9 },
-      { id: "5", text: "Rust", votes: 70, percentage: 5.6 },
-    ],
-  },
-  {
-    id: "2",
-    title: "Best framework for web development in 2024?",
-    description: "Share your thoughts on the most popular frameworks",
-    totalVotes: 892,
-    createdAt: "2024-01-14",
-    options: [
-      { id: "1", text: "React", votes: 312, percentage: 35.0 },
-      { id: "2", text: "Vue", votes: 267, percentage: 29.9 },
-      { id: "3", text: "Next.js", votes: 178, percentage: 20.0 },
-      { id: "4", text: "Angular", votes: 89, percentage: 10.0 },
-      { id: "5", text: "Svelte", votes: 46, percentage: 5.2 },
-    ],
-  },
-  {
-    id: "3",
-    title: "Remote work vs Office work preference",
-    description: "What's your ideal work environment?",
-    totalVotes: 2156,
-    createdAt: "2024-01-13",
-    options: [
-      { id: "1", text: "Remote", votes: 1078, percentage: 50.0 },
-      { id: "2", text: "Hybrid", votes: 647, percentage: 30.0 },
-      { id: "3", text: "Office", votes: 323, percentage: 15.0 },
-      { id: "4", text: "Flexible", votes: 108, percentage: 5.0 },
-    ],
-  },
-]
+import { defaultPollService } from "@/services"
+import { getRelativeTime } from "@/utils/pollUtils"
 
 interface PollPageProps {
   params: {
@@ -52,21 +9,23 @@ interface PollPageProps {
   }
 }
 
-export default function PollPage({ params }: PollPageProps) {
-  const poll = mockPolls.find((p) => p.id === params.id)
+export default async function PollPage({ params }: PollPageProps) {
+  let poll
 
-  if (!poll) {
+  try {
+    poll = await defaultPollService.getPoll(params.id)
+  } catch {
     notFound()
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-white dark:bg-black">
       <div className="container mx-auto px-4 py-8">
         {/* Back Button */}
         <div className="mb-6">
           <Link
             href="/"
-            className="inline-flex items-center text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium transition-colors"
+            className="inline-flex items-center text-black dark:text-white hover:text-gray-600 dark:hover:text-gray-400 font-medium transition-colors"
           >
             <svg
               className="w-5 h-5 mr-2"
@@ -86,17 +45,17 @@ export default function PollPage({ params }: PollPageProps) {
         </div>
 
         {/* Poll Header */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 md:p-8 mb-8 border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-black rounded-2xl border-2 border-gray-200 dark:border-gray-800 p-6 md:p-8 mb-8">
           <div className="mb-4">
-            <h1 className="text-2xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+            <h1 className="text-2xl md:text-4xl font-bold text-black dark:text-white mb-4 tracking-tight">
               {poll.title}
             </h1>
-            <p className="text-gray-600 dark:text-gray-300 text-lg">
+            <p className="text-gray-600 dark:text-gray-400 text-lg">
               {poll.description}
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-sm text-gray-500 dark:text-gray-400">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-sm text-gray-500 dark:text-gray-500">
             <div className="flex items-center gap-4">
               <span className="flex items-center">
                 <svg
@@ -128,35 +87,59 @@ export default function PollPage({ params }: PollPageProps) {
                     d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                   />
                 </svg>
-                Created {poll.createdAt}
+                Created {getRelativeTime(poll.createdAt)}
               </span>
             </div>
             <div className="text-xs">
               {poll.options.length} options available
+              {poll.category && (
+                <span className="ml-2 px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded-full">
+                  {poll.category}
+                </span>
+              )}
             </div>
           </div>
         </div>
 
+        {/* Tags Section */}
+        {poll.tags && poll.tags.length > 0 && (
+          <div className="bg-white dark:bg-black rounded-2xl border-2 border-gray-200 dark:border-gray-800 p-6 mb-8">
+            <h3 className="text-lg font-semibold text-black dark:text-white mb-4">
+              Tags
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {poll.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="px-3 py-1 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full text-sm"
+                >
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Poll Results */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 md:p-8 border border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl md:text-2xl font-semibold text-gray-900 dark:text-white mb-6">
+        <div className="bg-white dark:bg-black rounded-2xl border-2 border-gray-200 dark:border-gray-800 p-6 md:p-8 mb-8">
+          <h2 className="text-xl md:text-2xl font-semibold text-black dark:text-white mb-6">
             Poll Results
           </h2>
 
-          <div className="space-y-4">
-            {poll.options.map((option, index) => (
+          <div className="space-y-6">
+            {poll.options.map((option) => (
               <div key={option.id} className="relative">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-medium text-black dark:text-white">
                     {option.text}
                   </span>
-                  <span className="text-sm text-gray-500 dark:text-gray-400">
+                  <span className="text-sm text-gray-500 dark:text-gray-500">
                     {option.votes} votes ({option.percentage}%)
                   </span>
                 </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-4">
                   <div
-                    className="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full transition-all duration-500 ease-out"
+                    className="bg-black dark:bg-white h-4 rounded-full transition-all duration-500 ease-out"
                     style={{ width: `${option.percentage}%` }}
                   />
                 </div>
@@ -165,8 +148,8 @@ export default function PollPage({ params }: PollPageProps) {
           </div>
 
           {/* Vote Button */}
-          <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
-            <button className="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-medium py-3 px-6 rounded-lg transition-colors duration-200 flex items-center justify-center">
+          <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-800">
+            <button className="w-full sm:w-auto bg-black dark:bg-white text-white dark:text-black font-medium py-3 px-6 rounded-lg transition-all duration-200 hover:bg-gray-800 dark:hover:bg-gray-200 flex items-center justify-center">
               <svg
                 className="w-5 h-5 mr-2"
                 fill="none"
@@ -186,12 +169,12 @@ export default function PollPage({ params }: PollPageProps) {
         </div>
 
         {/* Share Section */}
-        <div className="mt-8 bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div className="bg-white dark:bg-black rounded-2xl border-2 border-gray-200 dark:border-gray-800 p-6">
+          <h3 className="text-lg font-semibold text-black dark:text-white mb-4">
             Share this Poll
           </h3>
           <div className="flex flex-wrap gap-3">
-            <button className="flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+            <button className="flex items-center px-4 py-2 bg-black dark:bg-white text-white dark:text-black rounded-lg transition-all duration-200 hover:bg-gray-800 dark:hover:bg-gray-200">
               <svg
                 className="w-4 h-4 mr-2"
                 fill="currentColor"
@@ -201,7 +184,7 @@ export default function PollPage({ params }: PollPageProps) {
               </svg>
               Twitter
             </button>
-            <button className="flex items-center px-4 py-2 bg-blue-800 hover:bg-blue-900 text-white rounded-lg transition-colors">
+            <button className="flex items-center px-4 py-2 bg-black dark:bg-white text-white dark:text-black rounded-lg transition-all duration-200 hover:bg-gray-800 dark:hover:bg-gray-200">
               <svg
                 className="w-4 h-4 mr-2"
                 fill="currentColor"
@@ -211,7 +194,7 @@ export default function PollPage({ params }: PollPageProps) {
               </svg>
               Facebook
             </button>
-            <button className="flex items-center px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors">
+            <button className="flex items-center px-4 py-2 bg-black dark:bg-white text-white dark:text-black rounded-lg transition-all duration-200 hover:bg-gray-800 dark:hover:bg-gray-200">
               <svg
                 className="w-4 h-4 mr-2"
                 fill="currentColor"
