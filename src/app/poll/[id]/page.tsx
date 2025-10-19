@@ -2,6 +2,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { defaultPollService } from "@/services"
 import { getRelativeTime } from "@/utils/pollUtils"
+import { VotingComponent } from "@/components"
 
 interface PollPageProps {
   params: {
@@ -147,24 +148,9 @@ export default async function PollPage({ params }: PollPageProps) {
             ))}
           </div>
 
-          {/* Vote Button */}
+          {/* Voting Component */}
           <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-800">
-            <button className="w-full sm:w-auto bg-black dark:bg-white text-white dark:text-black font-medium py-3 px-6 rounded-lg transition-all duration-200 hover:bg-gray-800 dark:hover:bg-gray-200 flex items-center justify-center">
-              <svg
-                className="w-5 h-5 mr-2"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              Vote on this Poll
-            </button>
+            <VotingComponent poll={poll} />
           </div>
         </div>
 
